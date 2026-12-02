@@ -8,6 +8,7 @@ import { addVerification, verificationSummary, verificationHistory } from '../co
 import { reviewQueue, buildStatusReport, reportToMarkdown, reportToCsv } from '../core/report';
 import { fidelityScore } from '../core/scoring';
 import { exportCsv, importCsv, exportMarkdown, importMarkdown } from '../core/import-export';
+import { loadSampleSeed, mergeSeed, SAMPLE_SEED_PATH } from '../core/seed';
 import { readFileSync, writeFileSync } from 'node:fs';
 import type { EntryKind, EntryStatus, Confidence, VerificationStatus, LedgerEntry } from '../core/types';
 
@@ -202,6 +203,14 @@ export function run(argv: string[]): number {
       console.log(`exported ${ledger.entries.length} entries to ${file}`);
       return 0;
     }
+    case 'seed': {
+      const file = positionals[0] ?? SAMPLE_SEED_PATH;
+      const result = loadSampleSeed(file);
+      const { added, skipped } = mergeSeed(ledger, result.ledger);
+      save();
+      console.log(`seeded ${added} entries from ${file} (${skipped} skipped as duplicates)`);
+      return 0;
+    }
     case 'help':
     case '--help':
     case '-h':
@@ -216,6 +225,7 @@ Usage:
   cli review-stale [--days N]
   cli report [file.md|file.csv] [--days N]
   cli import <file.csv|.md> [--kind k]
+  cli seed [file.md]   (default: bundled sample list)
   cli export <file.csv|.md>
 Options: --db <path> (default ledger.json)`);
       return cmd === undefined ? 2 : 0;
