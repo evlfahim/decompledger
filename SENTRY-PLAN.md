@@ -39,5 +39,5 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 - [x] 9. Add stale/review queue and exportable status report
 - [x] 10. Add seed data from a sample decomp/source-port list
 - [x] 11. Write integration tests for CLI and UI data path
-- [ ] 12. Package core as a plugin-compatible module with manifest and docs
+- [x] 12. Package core as a plugin-compatible module with manifest and docs
 - [ ] 13. Write README with run instructions and plugin wrapping guide

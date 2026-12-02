@@ -1,6 +1,6 @@
 /** Verification workflow helpers. No DOM/UI imports. */
 import { randomUUID } from 'node:crypto';
-import type { Confidence, LedgerEntry, Verification, VerificationStatus } from './types';
+import type { Confidence, LedgerEntry, Verification, VerificationStatus } from './types.js';
 
 export interface VerificationInput {
   reviewer: string;

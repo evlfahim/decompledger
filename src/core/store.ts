@@ -2,8 +2,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { emptyLedger, type Ledger } from './types';
-import { validateLedger } from './validate';
+import { emptyLedger, type Ledger } from './types.js';
+import { validateLedger } from './validate.js';
 
 export interface LedgerStore {
   load(): Ledger;

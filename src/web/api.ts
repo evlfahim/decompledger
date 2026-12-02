@@ -1,7 +1,7 @@
 /** Web UI data path: thin API over the core ledger store. No DOM imports. */
-import type { Ledger } from '../core/types';
-import type { LedgerStore } from '../core/store';
-import { validateLedger } from '../core/validate';
+import type { Ledger } from '../core/types.js';
+import type { LedgerStore } from '../core/store.js';
+import { validateLedger } from '../core/validate.js';
 
 export interface LedgerApi {
   get(): Ledger;

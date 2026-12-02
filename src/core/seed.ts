@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { emptyLedger, type Ledger, type LedgerEntry, type EntryKind, type EntryStatus } from './types';
+import { emptyLedger, type Ledger, type LedgerEntry, type EntryKind, type EntryStatus } from './types.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 /** Default sample seed file shipped with the repo (seeds/sample-decomp-list.md). */

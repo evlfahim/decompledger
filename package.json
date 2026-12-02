@@ -3,9 +3,15 @@
   "version": "0.1.0",
   "description": "Local-first decomp/source-port ledger",
   "main": "dist/core/index.js",
-  "keywords": [],
+  "keywords": [
+    "decomp",
+    "source-port",
+    "ledger",
+    "checklist",
+    "fidelity"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json && vite build",
@@ -25,5 +31,23 @@
   },
   "bin": {
     "decompledger": "dist/cli/main.js"
-  }
+  },
+  "types": "dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./manifest": {
+      "types": "./dist/core/manifest.d.ts",
+      "import": "./dist/core/manifest.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/core",
+    "plugin.json",
+    "seeds",
+    "docs"
+  ]
 }

@@ -1,5 +1,5 @@
 /** Validation for ledger data. No DOM/UI imports. */
-import type { Ledger } from './types';
+import type { Ledger } from './types.js';
 
 export interface ValidationResult {
   ok: boolean;

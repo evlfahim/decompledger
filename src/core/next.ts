@@ -1,6 +1,6 @@
 /** Next-action recommendation heuristic. No DOM/UI imports. */
-import type { LedgerEntry } from './types';
-import { fidelityScore, DEFAULT_FIDELITY_TARGET } from './scoring';
+import type { LedgerEntry } from './types.js';
+import { fidelityScore, DEFAULT_FIDELITY_TARGET } from './scoring.js';
 
 export function recommendNextAction(entry: LedgerEntry, target: number = DEFAULT_FIDELITY_TARGET): string {
   if (entry.status === 'done') return 'No action needed — entry is done.';

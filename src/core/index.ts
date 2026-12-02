@@ -1,7 +1,7 @@
-export * from './types';
-import { emptyLedger, type Ledger } from './types';
+export * from './types.js';
+import { emptyLedger, type Ledger } from './types.js';
 
-export const CORE_VERSION = '0.1.0';
+export { CORE_VERSION } from './version.js';
 
 export function createLedger(initial?: Partial<Ledger>): Ledger {
   const base = emptyLedger();
@@ -12,11 +12,12 @@ export function createLedger(initial?: Partial<Ledger>): Ledger {
     entries: initial?.entries ?? base.entries,
   };
 }
-export * from './validate';
-export * from './store';
-export * from './next';
-export * from './scoring';
-export * from './import-export';
-export * from './verification';
-export * from './report';
-export * from './seed';
+export * from './validate.js';
+export * from './store.js';
+export * from './next.js';
+export * from './scoring.js';
+export * from './import-export.js';
+export * from './verification.js';
+export * from './report.js';
+export * from './seed.js';
+export * from './manifest.js';

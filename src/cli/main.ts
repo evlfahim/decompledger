@@ -2,15 +2,15 @@
 /** DecompLedger CLI. Shares core logic with the web UI. */
 import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
-import { openStore } from '../core/store';
-import { recommendNextAction } from '../core/next';
-import { addVerification, verificationSummary, verificationHistory } from '../core/verification';
-import { reviewQueue, buildStatusReport, reportToMarkdown, reportToCsv } from '../core/report';
-import { fidelityScore } from '../core/scoring';
-import { exportCsv, importCsv, exportMarkdown, importMarkdown } from '../core/import-export';
-import { loadSampleSeed, mergeSeed, SAMPLE_SEED_PATH } from '../core/seed';
+import { openStore } from '../core/store.js';
+import { recommendNextAction } from '../core/next.js';
+import { addVerification, verificationSummary, verificationHistory } from '../core/verification.js';
+import { reviewQueue, buildStatusReport, reportToMarkdown, reportToCsv } from '../core/report.js';
+import { fidelityScore } from '../core/scoring.js';
+import { exportCsv, importCsv, exportMarkdown, importMarkdown } from '../core/import-export.js';
+import { loadSampleSeed, mergeSeed, SAMPLE_SEED_PATH } from '../core/seed.js';
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { EntryKind, EntryStatus, Confidence, VerificationStatus, LedgerEntry } from '../core/types';
+import type { EntryKind, EntryStatus, Confidence, VerificationStatus, LedgerEntry } from '../core/types.js';
 
 const KINDS: EntryKind[] = ['game', 'port', 'tileset', 'source-port', 'fidelity-target'];
 const STATUSES: EntryStatus[] = ['todo', 'in-progress', 'blocked', 'done'];

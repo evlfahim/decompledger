@@ -1,7 +1,7 @@
 /** Stale/review queue and exportable status report. No DOM/UI imports. */
-import type { Ledger, LedgerEntry, EntryStatus, EntryKind } from './types';
-import { verificationSummary, isStaleEntry } from './verification';
-import { ledgerFidelityAverage } from './scoring';
+import type { Ledger, LedgerEntry, EntryStatus, EntryKind } from './types.js';
+import { verificationSummary, isStaleEntry } from './verification.js';
+import { ledgerFidelityAverage } from './scoring.js';
 
 export interface ReviewItem {
   entry: LedgerEntry;

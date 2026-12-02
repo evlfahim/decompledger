@@ -1,6 +1,6 @@
 /** Import/export for awesome-list markdown and CSV. No DOM/UI imports. */
 import { randomUUID } from 'node:crypto';
-import { emptyLedger, type Ledger, type LedgerEntry, type EntryKind, type EntryStatus, type Fidelity } from './types';
+import { emptyLedger, type Ledger, type LedgerEntry, type EntryKind, type EntryStatus, type Fidelity } from './types.js';
 
 const KINDS: EntryKind[] = ['game', 'port', 'tileset', 'source-port', 'fidelity-target'];
 const STATUSES: EntryStatus[] = ['todo', 'in-progress', 'blocked', 'done'];

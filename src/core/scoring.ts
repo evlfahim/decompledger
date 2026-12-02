@@ -1,6 +1,6 @@
 /** Fidelity scoring. No DOM/UI imports. */
-import type { Fidelity, LedgerEntry } from './types';
-import { fidelityOverall } from './types';
+import type { Fidelity, LedgerEntry } from './types.js';
+import { fidelityOverall } from './types.js';
 
 export type FidelityAxis = 'visual' | 'audio' | 'input';
 
