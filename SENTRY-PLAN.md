@@ -40,4 +40,4 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 - [x] 10. Add seed data from a sample decomp/source-port list
 - [x] 11. Write integration tests for CLI and UI data path
 - [x] 12. Package core as a plugin-compatible module with manifest and docs
-- [ ] 13. Write README with run instructions and plugin wrapping guide
+- [x] 13. Write README with run instructions and plugin wrapping guide
