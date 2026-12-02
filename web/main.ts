@@ -1,4 +1,5 @@
 import { recommendNextAction } from '../src/core/next';
+import { verificationHistory, verificationSummary } from '../src/core/verification';
 import { fidelityScore, ledgerFidelityAverage } from '../src/core/scoring';
 import type { Ledger, LedgerEntry } from '../src/core/types';
 
@@ -55,10 +56,20 @@ function entryHtml(e: LedgerEntry): string {
   const fid = score
     ? `<div class="fidelity"><span>vis ${score.visual}</span><span>aud ${score.audio}</span><span>inp ${score.input}</span><span>overall ${score.overall}${score.meetsTarget ? ' ✓' : ''}</span></div>`
     : '';
+  const hist = verificationHistory(e);
+  const summary = verificationSummary(e);
+  const evidence = latest?.evidence?.length
+    ? `<div class="evidence">Evidence: ${latest.evidence.map((u) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(u)}</a>`).join(' ')}</div>`
+    : '';
+  const history = hist.length
+    ? `<details class="history"><summary>${hist.length} verification${hist.length === 1 ? '' : 's'} (avg confidence ${summary.avgConfidence?.toFixed(2) ?? '—'}${summary.stale ? ', stale' : ''})</summary><ul>${hist.map((v) => `<li>${v.date} · ${v.status} · ${v.confidence} · ${escapeHtml(v.reviewer)}${v.evidence.length ? ` · ${v.evidence.map((u) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(u)}</a>`).join(' ')}` : ''}${v.notes ? ` — ${escapeHtml(v.notes)}` : ''}</li>`).join('')}</ul></details>`
+    : '<div class="meta">No verifications yet.</div>';
   return `<article class="entry">
     <h2><span>${escapeHtml(e.title)}</span><span class="badge ${e.status}">${e.status}</span></h2>
     <div class="meta">${e.kind}${latest ? ` · last verification ${latest.date} (${latest.status}, ${latest.confidence})` : ' · never verified'}</div>
     ${fid}
+    ${evidence}
+    ${history}
     <div class="next">→ ${escapeHtml(next)}</div>
   </article>`;
 }

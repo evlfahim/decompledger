@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { openStore } from '../core/store';
 import { recommendNextAction } from '../core/next';
+import { addVerification, verificationSummary, verificationHistory } from '../core/verification';
 import { fidelityScore } from '../core/scoring';
 import { exportCsv, importCsv, exportMarkdown, importMarkdown } from '../core/import-export';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -125,19 +126,29 @@ export function run(argv: string[]): number {
       if (!CONFIDENCES.includes(confidence)) fail(`invalid confidence ${confidence}`);
       const vstatus = (values.status ?? 'verified') as VerificationStatus;
       if (!VSTATUS.includes(vstatus)) fail(`invalid verification status ${vstatus}`);
-      entry.verifications.push({
-        id: randomUUID(),
-        entryId: entry.id,
+      addVerification(entry, {
+        reviewer,
+        confidence,
         status: vstatus,
         evidence: values.evidence ?? [],
-        reviewer,
-        date: new Date().toISOString().slice(0, 10),
-        confidence,
         notes: values.notes,
       });
-      entry.updatedAt = now();
       save();
       console.log(`verified "${entry.title}" by ${reviewer} (${confidence})`);
+      return 0;
+    }
+    case 'history': {
+      const id = positionals[0];
+      if (!id) fail('history requires an entry id');
+      const entry = ledger.entries.find((e) => e.id === id || e.id.startsWith(id));
+      if (!entry) fail(`entry not found: ${id}`);
+      const hist = verificationHistory(entry);
+      if (!hist.length) { console.log('(no verifications)'); return 0; }
+      for (const v of hist) {
+        console.log(`${v.date}  ${v.status.padEnd(11)} ${v.confidence.padEnd(6)} ${v.reviewer}  evidence: ${v.evidence.length ? v.evidence.join(', ') : '(none)'}${v.notes ? `  — ${v.notes}` : ''}`);
+      }
+      const s = verificationSummary(entry);
+      console.log(`summary: ${s.count} verifications (${s.verified} verified, ${s.disputed} disputed, ${s.unverified} unverified), avg confidence ${s.avgConfidence?.toFixed(2) ?? '—'}, stale: ${s.stale}`);
       return 0;
     }
     case 'review-stale': {
@@ -193,6 +204,7 @@ Usage:
   cli list [--kind k] [--status s]
   cli next [entry-id]
   cli verify <entry-id> --reviewer <name> [--confidence low|medium|high] [--status verified|unverified|disputed] [--evidence url]... [--notes n]
+  cli history <entry-id>
   cli review-stale [--days N]
   cli import <file.csv|.md> [--kind k]
   cli export <file.csv|.md>
