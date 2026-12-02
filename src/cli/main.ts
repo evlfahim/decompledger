@@ -5,6 +5,8 @@ import { randomUUID } from 'node:crypto';
 import { openStore } from '../core/store';
 import { recommendNextAction } from '../core/next';
 import { fidelityScore } from '../core/scoring';
+import { exportCsv, importCsv, exportMarkdown, importMarkdown } from '../core/import-export';
+import { readFileSync, writeFileSync } from 'node:fs';
 import type { EntryKind, EntryStatus, Confidence, VerificationStatus, LedgerEntry } from '../core/types';
 
 const KINDS: EntryKind[] = ['game', 'port', 'tileset', 'source-port', 'fidelity-target'];
@@ -155,6 +157,32 @@ export function run(argv: string[]): number {
       }
       return 0;
     }
+    case 'import': {
+      const file = positionals[0];
+      if (!file) fail('import requires a file path');
+      const text = readFileSync(file, 'utf8');
+      const kind = values.kind as EntryKind | undefined;
+      const fmt = file.endsWith('.csv') ? 'csv' : file.endsWith('.md') || file.endsWith('.markdown') ? 'md' : 'auto';
+      const result = fmt === 'csv' ? importCsv(text, { kind }) : importMarkdown(text, { kind });
+      const existing = new Set(ledger.entries.map((e) => e.title.toLowerCase()));
+      let added = 0;
+      for (const e of result.ledger.entries) {
+        if (existing.has(e.title.toLowerCase())) continue;
+        ledger.entries.push(e); added++;
+      }
+      save();
+      console.log(`imported ${added} entries from ${file} (${result.skipped} skipped)`);
+      return 0;
+    }
+    case 'export': {
+      const file = positionals[0];
+      if (!file) fail('export requires a file path');
+      const fmt = file.endsWith('.csv') ? 'csv' : 'md';
+      const text = fmt === 'csv' ? exportCsv(ledger) : exportMarkdown(ledger);
+      writeFileSync(file, text, 'utf8');
+      console.log(`exported ${ledger.entries.length} entries to ${file}`);
+      return 0;
+    }
     case 'help':
     case '--help':
     case '-h':
@@ -166,6 +194,8 @@ Usage:
   cli next [entry-id]
   cli verify <entry-id> --reviewer <name> [--confidence low|medium|high] [--status verified|unverified|disputed] [--evidence url]... [--notes n]
   cli review-stale [--days N]
+  cli import <file.csv|.md> [--kind k]
+  cli export <file.csv|.md>
 Options: --db <path> (default ledger.json)`);
       return cmd === undefined ? 2 : 0;
     }

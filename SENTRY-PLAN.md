@@ -34,7 +34,7 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 - [x] 4. Add CLI commands: add, list, next, verify, review-stale
 - [x] 5. Implement fidelity scoring and next-action recommendation
 - [x] 6. Build local web checklist UI consuming the same core API
-- [ ] 7. Add import/export for awesome-list markdown and CSV
+- [x] 7. Add import/export for awesome-list markdown and CSV
 - [ ] 8. Add verification workflow with evidence, reviewer, date, and confidence
 - [ ] 9. Add stale/review queue and exportable status report
 - [ ] 10. Add seed data from a sample decomp/source-port list
