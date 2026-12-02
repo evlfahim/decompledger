@@ -15,3 +15,4 @@ export function createLedger(initial?: Partial<Ledger>): Ledger {
 export * from './validate';
 export * from './store';
 export * from './next';
+export * from './scoring';

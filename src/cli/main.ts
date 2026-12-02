@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { openStore } from '../core/store';
 import { recommendNextAction } from '../core/next';
+import { fidelityScore } from '../core/scoring';
 import type { EntryKind, EntryStatus, Confidence, VerificationStatus, LedgerEntry } from '../core/types';
 
 const KINDS: EntryKind[] = ['game', 'port', 'tileset', 'source-port', 'fidelity-target'];
@@ -35,6 +36,9 @@ export function run(argv: string[]): number {
         confidence: { type: 'string' },
         evidence: { type: 'string', multiple: true },
         notes: { type: 'string' },
+        visual: { type: 'string' },
+        audio: { type: 'string' },
+        input: { type: 'string' },
         days: { type: 'string' },
         help: { type: 'boolean', short: 'h' },
       },
@@ -69,6 +73,15 @@ export function run(argv: string[]): number {
         createdAt: now(),
         updatedAt: now(),
       };
+      const v = values.visual !== undefined ? Number(values.visual) : undefined;
+      const a = values.audio !== undefined ? Number(values.audio) : undefined;
+      const i = values.input !== undefined ? Number(values.input) : undefined;
+      if (v !== undefined || a !== undefined || i !== undefined) {
+        for (const [n, x] of [['visual', v], ['audio', a], ['input', i]] as const) {
+          if (x !== undefined && (!Number.isFinite(x) || x < 0 || x > 100)) fail(`--${n} must be 0-100`);
+        }
+        entry.fidelity = { visual: v ?? 0, audio: a ?? 0, input: i ?? 0 };
+      }
       ledger.entries.push(entry);
       save();
       console.log(`added ${kind} "${title}" (${entry.id})`);
@@ -91,6 +104,10 @@ export function run(argv: string[]): number {
       if (!targets.length) fail(`no entry matching ${id}`);
       for (const e of targets) {
         console.log(`${e.id.slice(0, 8)}  ${e.title}`);
+        if (e.fidelity) {
+          const sc = fidelityScore(e.fidelity);
+          console.log(`  fidelity: overall ${sc.overall} (visual ${sc.visual} / audio ${sc.audio} / input ${sc.input}) — lowest: ${sc.lowestAxis}`);
+        }
         console.log(`  next: ${recommendNextAction(e)}`);
       }
       return 0;
