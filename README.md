@@ -2,7 +2,20 @@
 
 A local-first checklist ledger that turns decomp/source-port awesome lists into verified, actionable next steps for games, ports, and tilesets.
 
-Static awesome lists have no state; spreadsheets have no verification workflow; issue trackers have no local-first/offline fit. DecompLedger keeps a JSON/SQLite ledger with verified status, evidence links, fidelity scoring, and a recommended next action per entry — with a CLI and a local web UI sharing the same core logic.
+> Static awesome lists have no state; spreadsheets have no verification workflow; issue trackers have no local-first/offline fit. DecompLedger keeps a JSON/SQLite ledger with verified status, evidence links, fidelity scoring, and a recommended next action per entry — with a CLI and a local web UI sharing the same core logic.
+
+## Screenshots
+
+No screenshots yet — the web UI is served locally via `npm run dev` (see [Run](#run)). Screenshots will be added to `docs/screenshots/` as the UI matures.
+
+## Why it is better than the alternatives
+
+| Alternative | Limitation | DecompLedger |
+|-------------|-----------|--------------|
+| Awesome lists (static markdown) | No state, no verification, no next action | Verified status, evidence links, confidence, and a recommended next action per entry |
+| Spreadsheets | No verification workflow, no scoring | Verification workflow with reviewer/date/confidence + fidelity scoring |
+| Issue trackers | No local-first/offline fit, heavyweight | Local-first JSON/SQLite ledger, no accounts or paid services |
+| Port trackers | No tileset fidelity scoring | Fidelity scoring for tilesets and visual/audio/input parity |
 
 ## Features
 
@@ -48,9 +61,7 @@ The CLI uses `--db <path>` (default `ledger.json`); the flag may appear before o
 ### Web UI
 
 ```sh
-npm run dev        # http://localhost:5173 (Vite dev server with /api/ledger)
-npm run build      # typecheck + vite build
-npm run preview    # serve the built UI
+npm run dev
 ```
 
 The web UI reads/writes the same ledger file via a local `/api/ledger` endpoint provided by the Vite plugin (`vite.config.ts`). Set `LEDGER_DB` to point at a different file.
