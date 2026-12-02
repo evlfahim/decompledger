@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+/** DecompLedger CLI. Shares core logic with the web UI. */
+import { parseArgs } from 'node:util';
+import { randomUUID } from 'node:crypto';
+import { openStore } from '../core/store';
+import { recommendNextAction } from '../core/next';
+import type { EntryKind, EntryStatus, Confidence, VerificationStatus, LedgerEntry } from '../core/types';
+
+const KINDS: EntryKind[] = ['game', 'port', 'tileset', 'source-port', 'fidelity-target'];
+const STATUSES: EntryStatus[] = ['todo', 'in-progress', 'blocked', 'done'];
+const CONFIDENCES: Confidence[] = ['low', 'medium', 'high'];
+const VSTATUS: VerificationStatus[] = ['verified', 'unverified', 'disputed'];
+
+function now(): string { return new Date().toISOString(); }
+
+function fail(msg: string): never { console.error(`error: ${msg}`); process.exit(2); }
+
+export function run(argv: string[]): number {
+  const args = argv.slice(2);
+  const cmd = args[0];
+  const rest = args.slice(1);
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: rest,
+      options: {
+        db: { type: 'string', default: 'ledger.json' },
+        kind: { type: 'string' },
+        title: { type: 'string' },
+        'game-id': { type: 'string' },
+        'port-id': { type: 'string' },
+        'tileset-id': { type: 'string' },
+        status: { type: 'string' },
+        reviewer: { type: 'string' },
+        confidence: { type: 'string' },
+        evidence: { type: 'string', multiple: true },
+        notes: { type: 'string' },
+        days: { type: 'string' },
+        help: { type: 'boolean', short: 'h' },
+      },
+      allowPositionals: true,
+    });
+  } catch (e) { fail((e as Error).message); }
+  const { values, positionals } = parsed!;
+  const db = values.db!;
+  const store = openStore(db);
+  const ledger = store.load();
+
+  const save = () => { store.save(ledger); };
+
+  switch (cmd) {
+    case 'add': {
+      const kind = (values.kind ?? 'source-port') as EntryKind;
+      if (!KINDS.includes(kind)) fail(`invalid kind ${kind}`);
+      const title = values.title ?? positionals[0];
+      if (!title) fail('add requires --title or a positional title');
+      const status = (values.status ?? 'todo') as EntryStatus;
+      if (!STATUSES.includes(status)) fail(`invalid status ${status}`);
+      const entry: LedgerEntry = {
+        id: randomUUID(),
+        kind,
+        title,
+        gameId: values['game-id'],
+        portId: values['port-id'],
+        tilesetId: values['tileset-id'],
+        status,
+        verifications: [],
+        notes: values.notes,
+        createdAt: now(),
+        updatedAt: now(),
+      };
+      ledger.entries.push(entry);
+      save();
+      console.log(`added ${kind} "${title}" (${entry.id})`);
+      return 0;
+    }
+    case 'list': {
+      const kind = values.kind as EntryKind | undefined;
+      const status = values.status as EntryStatus | undefined;
+      const filtered = ledger.entries.filter((e) =>
+        (!kind || e.kind === kind) && (!status || e.status === status));
+      if (!filtered.length) { console.log('(no entries)'); return 0; }
+      for (const e of filtered) {
+        console.log(`${e.id.slice(0, 8)}  [${e.status.padEnd(11)}] ${e.kind.padEnd(16)} ${e.title}`);
+      }
+      return 0;
+    }
+    case 'next': {
+      const id = positionals[0];
+      const targets = id ? ledger.entries.filter((e) => e.id === id || e.id.startsWith(id)) : ledger.entries;
+      if (!targets.length) fail(`no entry matching ${id}`);
+      for (const e of targets) {
+        console.log(`${e.id.slice(0, 8)}  ${e.title}`);
+        console.log(`  next: ${recommendNextAction(e)}`);
+      }
+      return 0;
+    }
+    case 'verify': {
+      const id = positionals[0];
+      if (!id) fail('verify requires an entry id');
+      const entry = ledger.entries.find((e) => e.id === id || e.id.startsWith(id));
+      if (!entry) fail(`entry not found: ${id}`);
+      const reviewer = values.reviewer;
+      if (!reviewer) fail('verify requires --reviewer');
+      const confidence = (values.confidence ?? 'medium') as Confidence;
+      if (!CONFIDENCES.includes(confidence)) fail(`invalid confidence ${confidence}`);
+      const vstatus = (values.status ?? 'verified') as VerificationStatus;
+      if (!VSTATUS.includes(vstatus)) fail(`invalid verification status ${vstatus}`);
+      entry.verifications.push({
+        id: randomUUID(),
+        entryId: entry.id,
+        status: vstatus,
+        evidence: values.evidence ?? [],
+        reviewer,
+        date: new Date().toISOString().slice(0, 10),
+        confidence,
+        notes: values.notes,
+      });
+      entry.updatedAt = now();
+      save();
+      console.log(`verified "${entry.title}" by ${reviewer} (${confidence})`);
+      return 0;
+    }
+    case 'review-stale': {
+      const days = Number(values.days ?? '30');
+      if (!Number.isFinite(days) || days < 0) fail('--days must be a non-negative number');
+      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+      const stale = ledger.entries.filter((e) => {
+        if (e.status === 'done') return false;
+        const latest = e.verifications[e.verifications.length - 1];
+        if (!latest) return true;
+        return new Date(latest.date).getTime() < cutoff;
+      });
+      if (!stale.length) { console.log('(nothing stale)'); return 0; }
+      for (const e of stale) {
+        const latest = e.verifications[e.verifications.length - 1];
+        console.log(`${e.id.slice(0, 8)}  ${e.title}  (${latest ? `last verified ${latest.date}` : 'never verified'})`);
+      }
+      return 0;
+    }
+    case 'help':
+    case '--help':
+    case '-h':
+    case undefined: {
+      console.log(`DecompLedger CLI
+Usage:
+  cli add --kind <kind> --title <t> [--status s] [--game-id id] [--port-id id] [--tileset-id id] [--notes n]
+  cli list [--kind k] [--status s]
+  cli next [entry-id]
+  cli verify <entry-id> --reviewer <name> [--confidence low|medium|high] [--status verified|unverified|disputed] [--evidence url]... [--notes n]
+  cli review-stale [--days N]
+Options: --db <path> (default ledger.json)`);
+      return cmd === undefined ? 2 : 0;
+    }
+    default:
+      fail(`unknown command ${cmd}`);
+  }
+}
+
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isMain) {
+  try { process.exit(run(process.argv)); }
+  catch (e) { console.error(`error: ${(e as Error).message}`); process.exit(1); }
+}
