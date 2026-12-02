@@ -29,3 +29,5 @@ main { padding: 1rem 2rem 3rem; max-width: 1100px; }
 .history summary { cursor:pointer; }
 .history ul { margin:0.35rem 0 0; padding-left:1.2rem; }
 .history li { margin:0.2rem 0; }
+
+.note{opacity:.6;font-size:.8rem;margin-top:1rem;text-align:center}

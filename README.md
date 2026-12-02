@@ -55,6 +55,8 @@ npm run preview    # serve the built UI
 
 The web UI reads/writes the same ledger file via a local `/api/ledger` endpoint provided by the Vite plugin (`vite.config.ts`). Set `LEDGER_DB` to point at a different file.
 
+**POST /api/ledger semantics:** by default the request body **replaces the entire ledger** (games, ports, tilesets, entries). To merge instead of replace, append `?mode=merge` — incoming records are merged into the existing ledger by `id` (incoming wins on conflict). Example: `POST /api/ledger?mode=merge`.
+
 ### Tests & checks
 
 ```sh

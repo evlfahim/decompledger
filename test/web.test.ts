@@ -31,3 +31,27 @@ describe('web data path', () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe('merge mode', () => {
+  it('merges by id, incoming wins', () => {
+    const api = createLedgerApi(openStore(join(dir, 'l.json')));
+    const base = createLedger({ entries: [{ id: 'a', kind: 'game', title: 'Old', status: 'todo', verifications: [], createdAt: '2026-01-01', updatedAt: '2026-01-01' }] });
+    api.post(base);
+    const incoming = createLedger({ entries: [
+      { id: 'a', kind: 'game', title: 'New', status: 'done', verifications: [], createdAt: '2026-01-01', updatedAt: '2026-01-02' },
+      { id: 'b', kind: 'port', title: 'B', status: 'todo', verifications: [], createdAt: '2026-01-01', updatedAt: '2026-01-01' },
+    ] });
+    const r = api.post(incoming, { mode: 'merge' });
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.ledger.entries).toHaveLength(2);
+      expect(r.ledger.entries.find(e => e.id === 'a')?.title).toBe('New');
+    }
+  });
+  it('replace mode wipes existing', () => {
+    const api = createLedgerApi(openStore(join(dir, 'l.json')));
+    api.post(createLedger({ entries: [{ id: 'a', kind: 'game', title: 'Old', status: 'todo', verifications: [], createdAt: '2026-01-01', updatedAt: '2026-01-01' }] }));
+    const r = api.post(createLedger({ entries: [{ id: 'b', kind: 'port', title: 'B', status: 'todo', verifications: [], createdAt: '2026-01-01', updatedAt: '2026-01-01' }] }));
+    expect(r.ok && r.ledger.entries.map(e => e.id)).toEqual(['b']);
+  });
+});

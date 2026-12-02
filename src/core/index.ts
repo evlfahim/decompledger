@@ -21,3 +21,4 @@ export * from './verification.js';
 export * from './report.js';
 export * from './seed.js';
 export * from './manifest.js';
+export * from './merge.js';

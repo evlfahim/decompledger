@@ -24,7 +24,8 @@ function ledgerApiPlugin(): Plugin {
           res.end(JSON.stringify({ ok: false, errors: ['invalid JSON body'] }));
           return;
         }
-        const result = api.post(body);
+        const mode = url.searchParams.get('mode') === 'merge' ? 'merge' : 'replace';
+        const result = api.post(body, { mode });
         res.statusCode = result.ok ? 200 : 422;
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify(result));
