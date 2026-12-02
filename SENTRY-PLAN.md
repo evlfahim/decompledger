@@ -30,7 +30,7 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 ## Steps
 - [x] 1. Initialize npm TypeScript project with Vitest and a failing smoke test
 - [x] 2. Define core types: Game, Port, Tileset, Fidelity, Verification, LedgerEntry
-- [ ] 3. Implement ledger store with local JSON/SQLite load/save and validation
+- [x] 3. Implement ledger store with local JSON/SQLite load/save and validation
 - [ ] 4. Add CLI commands: add, list, next, verify, review-stale
 - [ ] 5. Implement fidelity scoring and next-action recommendation
 - [ ] 6. Build local web checklist UI consuming the same core API
