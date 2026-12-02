@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DecompLedger</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header>
+    <h1>DecompLedger</h1>
+    <p class="tagline">Local-first decomp/source-port ledger</p>
+  </header>
+  <main>
+    <section id="summary" class="summary"></section>
+    <section id="filters" class="filters">
+      <input id="q" type="search" placeholder="Filter entries…" />
+      <select id="kind"><option value="">All kinds</option></select>
+      <select id="status"><option value="">All statuses</option></select>
+    </section>
+    <section id="list" class="list"></section>
+  </main>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>

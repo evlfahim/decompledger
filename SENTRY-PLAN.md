@@ -33,7 +33,7 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 - [x] 3. Implement ledger store with local JSON/SQLite load/save and validation
 - [x] 4. Add CLI commands: add, list, next, verify, review-stale
 - [x] 5. Implement fidelity scoring and next-action recommendation
-- [ ] 6. Build local web checklist UI consuming the same core API
+- [x] 6. Build local web checklist UI consuming the same core API
 - [ ] 7. Add import/export for awesome-list markdown and CSV
 - [ ] 8. Add verification workflow with evidence, reviewer, date, and confidence
 - [ ] 9. Add stale/review queue and exportable status report
