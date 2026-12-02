@@ -92,7 +92,7 @@ export function reportToCsv(r: StatusReport): string {
   const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
   const rows: string[][] = [['section', 'key', 'value']];
   rows.push(['totals', 'entries', String(r.totals.entries)]);
-  rows.push(['totals', 'avgFidelity', r.avgFidelity === null ? '' : String(r.avgFidelity)]);
+  rows.push(['totals', 'avgFidelity', r.avgFidelity === null ? 'null' : String(r.avgFidelity)]);
   rows.push(['verification', 'verified', String(r.verified)]);
   rows.push(['verification', 'unverified', String(r.unverified)]);
   rows.push(['verification', 'disputed', String(r.disputed)]);

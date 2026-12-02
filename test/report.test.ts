@@ -50,3 +50,22 @@ describe('buildStatusReport', () => {
     expect(reportToCsv(r)).toContain('section,key,value');
   });
 });
+
+describe('reportToCsv avgFidelity', () => {
+  it('emits null (not empty) when no scores exist', () => {
+    const ledger = emptyLedger();
+    ledger.entries = [entry({ id: 'a', title: 'A' })];
+    const r = buildStatusReport(ledger, 30);
+    expect(r.avgFidelity).toBeNull();
+    const csv = reportToCsv(r);
+    expect(csv).toContain('totals,avgFidelity,null');
+    expect(csv).not.toContain('totals,avgFidelity,\n');
+  });
+  it('emits numeric value when scores exist', () => {
+    const ledger = emptyLedger();
+    ledger.entries = [entry({ id: 'a', title: 'A', fidelity: { visual: 80, audio: 60, input: 100 } })];
+    const r = buildStatusReport(ledger, 30);
+    expect(r.avgFidelity).not.toBeNull();
+    expect(reportToCsv(r)).toContain(`totals,avgFidelity,${r.avgFidelity}`);
+  });
+});
