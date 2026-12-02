@@ -28,7 +28,7 @@ TypeScript/Node with plain web UI (Vite + vanilla TS or lightweight SPA), Vitest
 Keep core in src/core (types, ledger, scoring, verification, storage) with no DOM/UI imports; expose a small API and manifest (name, version, commands, hooks) so it can be wrapped as a CLI plugin, browser extension, or workshop dashboard plugin
 
 ## Steps
-- [ ] 1. Initialize npm TypeScript project with Vitest and a failing smoke test
+- [x] 1. Initialize npm TypeScript project with Vitest and a failing smoke test
 - [ ] 2. Define core types: Game, Port, Tileset, Fidelity, Verification, LedgerEntry
 - [ ] 3. Implement ledger store with local JSON/SQLite load/save and validation
 - [ ] 4. Add CLI commands: add, list, next, verify, review-stale
