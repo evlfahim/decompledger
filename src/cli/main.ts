@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { openStore } from '../core/store';
 import { recommendNextAction } from '../core/next';
 import { addVerification, verificationSummary, verificationHistory } from '../core/verification';
+import { reviewQueue, buildStatusReport, reportToMarkdown, reportToCsv } from '../core/report';
 import { fidelityScore } from '../core/scoring';
 import { exportCsv, importCsv, exportMarkdown, importMarkdown } from '../core/import-export';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -154,17 +155,24 @@ export function run(argv: string[]): number {
     case 'review-stale': {
       const days = Number(values.days ?? '30');
       if (!Number.isFinite(days) || days < 0) fail('--days must be a non-negative number');
-      const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-      const stale = ledger.entries.filter((e) => {
-        if (e.status === 'done') return false;
-        const latest = e.verifications[e.verifications.length - 1];
-        if (!latest) return true;
-        return new Date(latest.date).getTime() < cutoff;
-      });
-      if (!stale.length) { console.log('(nothing stale)'); return 0; }
-      for (const e of stale) {
-        const latest = e.verifications[e.verifications.length - 1];
-        console.log(`${e.id.slice(0, 8)}  ${e.title}  (${latest ? `last verified ${latest.date}` : 'never verified'})`);
+      const items = reviewQueue(ledger, days);
+      if (!items.length) { console.log('(nothing stale)'); return 0; }
+      for (const item of items) {
+        console.log(`${item.entry.id.slice(0, 8)}  [${item.reason}] ${item.entry.title}${item.latestDate ? `  (last ${item.latestDate})` : '  (never verified)'}`);
+      }
+      return 0;
+    }
+    case 'report': {
+      const days = Number(values.days ?? '30');
+      if (!Number.isFinite(days) || days < 0) fail('--days must be a non-negative number');
+      const file = positionals[0];
+      const r = buildStatusReport(ledger, days);
+      if (file) {
+        const text = file.endsWith('.csv') ? reportToCsv(r) : reportToMarkdown(r);
+        writeFileSync(file, text, 'utf8');
+        console.log(`wrote status report to ${file}`);
+      } else {
+        console.log(reportToMarkdown(r));
       }
       return 0;
     }
@@ -206,6 +214,7 @@ Usage:
   cli verify <entry-id> --reviewer <name> [--confidence low|medium|high] [--status verified|unverified|disputed] [--evidence url]... [--notes n]
   cli history <entry-id>
   cli review-stale [--days N]
+  cli report [file.md|file.csv] [--days N]
   cli import <file.csv|.md> [--kind k]
   cli export <file.csv|.md>
 Options: --db <path> (default ledger.json)`);

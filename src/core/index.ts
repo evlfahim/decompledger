@@ -18,3 +18,4 @@ export * from './next';
 export * from './scoring';
 export * from './import-export';
 export * from './verification';
+export * from './report';

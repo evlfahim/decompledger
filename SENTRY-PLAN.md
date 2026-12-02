@@ -36,7 +36,7 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 - [x] 6. Build local web checklist UI consuming the same core API
 - [x] 7. Add import/export for awesome-list markdown and CSV
 - [x] 8. Add verification workflow with evidence, reviewer, date, and confidence
-- [ ] 9. Add stale/review queue and exportable status report
+- [x] 9. Add stale/review queue and exportable status report
 - [ ] 10. Add seed data from a sample decomp/source-port list
 - [ ] 11. Write integration tests for CLI and UI data path
 - [ ] 12. Package core as a plugin-compatible module with manifest and docs
