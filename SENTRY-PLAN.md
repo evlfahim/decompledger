@@ -41,3 +41,7 @@ Keep core in src/core (types, ledger, scoring, verification, storage) with no DO
 - [x] 11. Write integration tests for CLI and UI data path
 - [x] 12. Package core as a plugin-compatible module with manifest and docs
 - [x] 13. Write README with run instructions and plugin wrapping guide
+- [ ] 14. Make CLI --db work in any position (or document subcommand-first ordering) and add a test for it
+- [ ] 15. Document that web POST /api/ledger replaces the whole ledger and add a merge option or warning
+- [ ] 16. Fix report CSV to emit 0/null instead of empty avgFidelity when no scores exist
+- [ ] 17. Fail loudly on ambiguous entry-id prefix in `next`/`verify` instead of silently picking the first match
