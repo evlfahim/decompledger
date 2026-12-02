@@ -66,3 +66,17 @@ describe('CLI', () => {
     expect(cli('add', '--kind', 'game')).toBe(2);
   });
 });
+
+describe('CLI --db flag position', () => {
+  it('accepts --db before the subcommand', () => {
+    expect(run(['node', 'cli', '--db', db, 'add', '--kind', 'game', '--title', 'PreFlag'])).toBe(0);
+    expect(logs.join('\n')).toContain('added game');
+  });
+  it('accepts --db after the subcommand', () => {
+    expect(run(['node', 'cli', 'add', '--kind', 'game', '--title', 'PostFlag', '--db', db])).toBe(0);
+    expect(logs.join('\n')).toContain('added game');
+  });
+  it('accepts --db=path form in any position', () => {
+    expect(run(['node', 'cli', '--db=' + db, 'list'])).toBe(0);
+  });
+});

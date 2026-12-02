@@ -43,7 +43,7 @@ npm run cli -- report report.md
 npm run cli -- export ledger.csv
 ```
 
-The CLI uses `--db <path>` (default `ledger.json`). Set `LEDGER_DB` for the web UI.
+The CLI uses `--db <path>` (default `ledger.json`); the flag may appear before or after the subcommand (`--db path list` and `list --db path` are equivalent, as is `--db=path`). Set `LEDGER_DB` for the web UI.
 
 ### Web UI
 

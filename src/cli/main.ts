@@ -23,12 +23,21 @@ function fail(msg: string): never { console.error(`error: ${msg}`); process.exit
 
 export function run(argv: string[]): number {
   const args = argv.slice(2);
-  const cmd = args[0];
-  const rest = args.slice(1);
+  // Allow --db in any position: extract it before parsing.
+  let dbFlag: string | undefined;
+  const rest: string[] = [];
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--db') { dbFlag = args[i + 1]; i++; continue; }
+    if (a.startsWith('--db=')) { dbFlag = a.slice(5); continue; }
+    rest.push(a);
+  }
+  const cmd = rest[0];
+  const restArgs = rest.slice(1);
   let parsed;
   try {
     parsed = parseArgs({
-      args: rest,
+      args: restArgs,
       options: {
         db: { type: 'string', default: 'ledger.json' },
         kind: { type: 'string' },
@@ -51,7 +60,7 @@ export function run(argv: string[]): number {
     });
   } catch (e) { fail((e as Error).message); }
   const { values, positionals } = parsed!;
-  const db = values.db!;
+  const db = dbFlag ?? values.db!;
   const store = openStore(db);
   const ledger = store.load();
 
