@@ -21,6 +21,19 @@ function now(): string { return new Date().toISOString(); }
 
 function fail(msg: string): never { console.error(`error: ${msg}`); process.exit(2); }
 
+export function matchEntries(ledger: { entries: LedgerEntry[] }, id: string) {
+  return ledger.entries.filter((e) => e.id === id || e.id.startsWith(id));
+}
+
+export function resolveEntry(ledger: { entries: LedgerEntry[] }, id: string) {
+  const matches = matchEntries(ledger, id);
+  if (!matches.length) fail(`entry not found: ${id}`);
+  if (matches.length > 1) {
+    fail(`ambiguous entry id "${id}" matches ${matches.length} entries: ${matches.map((m) => `${m.id.slice(0, 8)} (${m.title})`).join(', ')} — use a longer prefix`);
+  }
+  return matches[0];
+}
+
 export function run(argv: string[]): number {
   const args = argv.slice(2);
   // Allow --db in any position: extract it before parsing.
@@ -114,8 +127,16 @@ export function run(argv: string[]): number {
     }
     case 'next': {
       const id = positionals[0];
-      const targets = id ? ledger.entries.filter((e) => e.id === id || e.id.startsWith(id)) : ledger.entries;
-      if (!targets.length) fail(`no entry matching ${id}`);
+      let targets;
+      if (id) {
+        targets = matchEntries(ledger, id);
+        if (!targets.length) fail(`no entry matching ${id}`);
+        if (targets.length > 1) {
+          fail(`ambiguous entry id "${id}" matches ${targets.length} entries: ${targets.map((t) => `${t.id.slice(0, 8)} (${t.title})`).join(', ')} — use a longer prefix`);
+        }
+      } else {
+        targets = ledger.entries;
+      }
       for (const e of targets) {
         console.log(`${e.id.slice(0, 8)}  ${e.title}`);
         if (e.fidelity) {
@@ -129,8 +150,7 @@ export function run(argv: string[]): number {
     case 'verify': {
       const id = positionals[0];
       if (!id) fail('verify requires an entry id');
-      const entry = ledger.entries.find((e) => e.id === id || e.id.startsWith(id));
-      if (!entry) fail(`entry not found: ${id}`);
+      const entry = resolveEntry(ledger, id);
       const reviewer = values.reviewer;
       if (!reviewer) fail('verify requires --reviewer');
       const confidence = (values.confidence ?? 'medium') as Confidence;
@@ -151,8 +171,7 @@ export function run(argv: string[]): number {
     case 'history': {
       const id = positionals[0];
       if (!id) fail('history requires an entry id');
-      const entry = ledger.entries.find((e) => e.id === id || e.id.startsWith(id));
-      if (!entry) fail(`entry not found: ${id}`);
+      const entry = resolveEntry(ledger, id);
       const hist = verificationHistory(entry);
       if (!hist.length) { console.log('(no verifications)'); return 0; }
       for (const v of hist) {

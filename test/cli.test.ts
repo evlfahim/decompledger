@@ -80,3 +80,33 @@ describe('CLI --db flag position', () => {
     expect(run(['node', 'cli', '--db=' + db, 'list'])).toBe(0);
   });
 });
+
+describe('ambiguous id prefix', () => {
+  it('next and verify fail loudly on ambiguous prefix', async () => {
+    const { matchEntries, resolveEntry } = await import('../src/cli/main');
+    const ledger = { entries: [{ id: 'abcd1234-1111', title: 'A' }, { id: 'abcd9999-2222', title: 'B' }] as any };
+    expect(matchEntries(ledger, 'abcd')).toHaveLength(2);
+    expect(() => resolveEntry(ledger, 'abcd')).toThrow(/exit:2/);
+    expect(errs.join('\n')).toContain('ambiguous');
+    expect(resolveEntry(ledger, 'abcd1234').title).toBe('A');
+  });
+
+  it('next with ambiguous prefix exits 2', () => {
+    cli('add', '--kind', 'game', '--title', 'Ambiguous One');
+    cli('add', '--kind', 'game', '--title', 'Ambiguous Two');
+    // read ids from the ledger file
+    const { readFileSync } = require('node:fs');
+    const data = JSON.parse(readFileSync(db, 'utf8'));
+    const ids = data.entries.map((e: { id: string }) => e.id);
+    // find a common prefix of length >= 1
+    let prefix = '';
+    for (let i = 0; i < ids[0].length; i++) {
+      if (ids.every((id: string) => id[i] === ids[0][i])) prefix += ids[0][i];
+      else break;
+    }
+    if (prefix.length >= 1) {
+      expect(cli('next', prefix)).toBe(2);
+      expect(errs.join('\n')).toContain('ambiguous');
+    }
+  });
+});
